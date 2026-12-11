@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>First-Aid Steps | RapidAid</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="sos-bar">
+    <a href="index.html" class="home-link">← Home</a>
+    <a href="tel:112" class="sos-call-btn">CALL 112</a>
+  </header>
+
+  <main class="container">
+    <div class="controls-row">
+      <button class="btn btn-outline topic-btn" data-topic="cpr" style="width:auto; padding:10px 14px;">CPR</button>
+      <button class="btn btn-outline topic-btn" data-topic="bleeding" style="width:auto; padding:10px 14px;">Bleeding</button>
+      <button class="btn btn-outline topic-btn" data-topic="choking" style="width:auto; padding:10px 14px;">Choking</button>
+      <button class="btn btn-outline topic-btn" data-topic="burns" style="width:auto; padding:10px 14px;">Burns</button>
+    </div>
+
+    <div class="card">
+      <h1 id="guide-title">Loading guide...</h1>
+      <div id="guide-warning" class="warning-box"></div>
+
+      <p id="step-counter" style="color: var(--muted); font-weight: 700;">Step 1 of 5</p>
+      <p id="step-text" class="step-text"></p>
+
+      <div class="grid-buttons" style="margin-top: 20px; margin-bottom: 0;">
+        <button id="prev-step" class="btn btn-outline">⬅ Previous</button>
+        <button id="next-step" class="btn btn-blue">Next Step ➡</button>
+      </div>
+    </div>
+
+    <!-- CPR Metronome Helper (Shown only on CPR) -->
+    <div id="cpr-metronome-box" class="card" style="display: none; text-align: center;">
+      <h3>CPR Compression Beat (110 BPM)</h3>
+      <p class="subtitle" style="margin-bottom: 10px;">Push the chest on every beep/flash.</p>
+      <div id="beat-indicator" style="width: 40px; height: 40px; border-radius: 50%; background: #ccc; margin: 0 auto 12px;"></div>
+      <button id="toggle-metronome" class="btn btn-red" style="max-width: 240px; margin: 0 auto;">Start Beat Guide</button>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/first-aid.js"></script>
+</body>
+</html>

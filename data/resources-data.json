@@ -1,0 +1,46 @@
+[
+  {
+    "id": 1,
+    "name": "District General & Trauma Hospital",
+    "type": "Trauma Center",
+    "traumaLevel": "Level I",
+    "phone": "108",
+    "address": "Main Hospital Road, Central Sector",
+    "lat": 22.5726,
+    "lng": 88.3639,
+    "bloodAvailable": ["O-", "O+", "A+", "B+", "AB+"]
+  },
+  {
+    "id": 2,
+    "name": "City Red Cross Blood Bank",
+    "type": "Blood Bank",
+    "traumaLevel": "N/A",
+    "phone": "104",
+    "address": "14 Park Avenue, Medical District",
+    "lat": 22.5645,
+    "lng": 88.3512,
+    "bloodAvailable": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"]
+  },
+  {
+    "id": 3,
+    "name": "Riverside Emergency & Trauma Care",
+    "type": "Trauma Center",
+    "traumaLevel": "Level II",
+    "phone": "112",
+    "address": "88 Riverfront Expressway",
+    "lat": 22.5580,
+    "lng": 88.3185,
+    "bloodAvailable": ["O+", "B+", "AB+"]
+  },
+  {
+    "id": 4,
+    "name": "Metro Community Blood Center",
+    "type": "Blood Bank",
+    "traumaLevel": "N/A",
+    "phone": "104",
+    "address": "22 Station Square",
+    "lat": 22.5830,
+    "lng": 88.3420,
+    "bloodAvailable": ["O-", "A+", "B-"]
+  }
+]
