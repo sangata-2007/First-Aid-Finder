@@ -26,3 +26,4 @@ document.querySelectorAll("#share-location").forEach((button) => {
     );
   });
 });
+
