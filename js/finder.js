@@ -1,19 +1,19 @@
-function distanceKm(lat1, lng1, lat2, lng2) {
+function calculateDistance(lat1, lng1, lat2, lng2) {
   const rad = (d) => (d * Math.PI) / 180;
   const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 +
     Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
   return 6371 * 2 * Math.asin(Math.sqrt(a));
 }
 
-function filterResources(list, type, blood, position) {
+function filterAndSortResources(list, position, type, blood) {
   const out = list
     .filter((r) => type === "ALL" || r.type === type)
     .filter((r) => blood === "ALL" || r.bloodAvailable.includes(blood))
-    .map((r) => ({ ...r, km: position ? distanceKm(position.lat, position.lng, r.lat, r.lng) : null }));
+    .map((r) => ({ ...r, km: position ? calculateDistance(position.lat, position.lng, r.lat, r.lng) : null }));
   return position ? out.sort((a, b) => a.km - b.km) : out;
 }
 
-if (typeof module !== "undefined") module.exports = { distanceKm, filterResources };
+if (typeof module !== "undefined") module.exports = { calculateDistance, filterAndSortResources };
 
 if (typeof document !== "undefined") {
   const $ = (id) => document.getElementById(id);
@@ -27,7 +27,7 @@ if (typeof document !== "undefined") {
   };
 
   function render() {
-    const list = filterResources(resources, $("type-filter").value, $("blood-filter").value, position);
+    const list = filterAndSortResources(resources, position, $("type-filter").value, $("blood-filter").value);
     $("resource-list").replaceChildren(...list.map((r) => {
       const card = el("div", "card");
       card.append(el("h2", "", r.name), el("p", "", r.address));
@@ -69,3 +69,4 @@ if (typeof document !== "undefined") {
     .then((data) => { resources = data; render(); locate(); })
     .catch(() => { $("location-status").textContent = "Could not load facilities. Call 112."; });
 }
+
