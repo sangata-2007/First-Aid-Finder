@@ -173,3 +173,9 @@ select, button.control-btn {
   flex-wrap: wrap;
   margin-bottom: 18px;
 }
+.triage summary { list-style: none; margin-bottom: 10px; }
+.triage a.btn { margin-bottom: 10px; }
+.card-actions { margin: 12px 0 0; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.sos-actions { display: flex; gap: 8px; }
+a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible { outline: 3px solid #ffbf00; outline-offset: 2px; }
