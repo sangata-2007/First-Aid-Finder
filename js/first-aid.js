@@ -1,126 +1,81 @@
-let guidesData = {};
-let currentTopic = "cpr";
-let currentStepIndex = 0;
-let metronomeInterval = null;
-let audioCtx = null;
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const requested = new URLSearchParams(location.search).get("topic");
+  let guides = {}, topic = "cpr", step = 0, audio = null, timer = null;
+  const canSpeak = "speechSynthesis" in window;
 
-// Read ?topic= from the URL (defaults to "cpr")
-function getInitialTopic() {
-  const params = new URLSearchParams(window.location.search);
-  return params.get("topic") || "cpr";
-}
-
-async function initFirstAid() {
-  try {
-    const response = await fetch("data/first-aid-data.json");
-    guidesData = await response.json();
-    currentTopic = guidesData[getInitialTopic()] ? getInitialTopic() : "cpr";
-    renderGuide();
-  } catch (error) {
-    document.getElementById("guide-title").textContent = "Error loading guide";
-    document.getElementById("step-text").textContent =
-      "Please check that data/first-aid-data.json is present.";
+  function speak(text) {
+    if (!canSpeak) return;
+    speechSynthesis.cancel();
+    if ($("read-aloud").getAttribute("aria-pressed") !== "true") return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-IN";
+    u.rate = 0.95;
+    speechSynthesis.speak(u);
   }
-}
 
-function renderGuide() {
-  const guide = guidesData[currentTopic];
-  if (!guide) return;
+  function render() {
+    const g = guides[topic];
+    if (!g) return;
+    $("guide-title").textContent = g.title;
+    $("guide-warning").textContent = g.warning;
+    $("step-counter").textContent = `Step ${step + 1} of ${g.steps.length}`;
+    $("step-text").textContent = g.steps[step];
+    $("prev-step").disabled = step === 0;
+    $("next-step").disabled = step === g.steps.length - 1;
+    document.querySelectorAll(".topic-btn").forEach((b) => b.classList.toggle("active", b.dataset.topic === topic));
+    $("cpr-metronome-box").style.display = topic === "cpr" ? "block" : "none";
+    speak(g.steps[step]);
+  }
 
-  // Highlight active topic button
-  document.querySelectorAll(".topic-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.topic === currentTopic);
+  function beat() {
+    const osc = audio.createOscillator(), gain = audio.createGain();
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.5, audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.1);
+    osc.connect(gain).connect(audio.destination);
+    osc.start();
+    osc.stop(audio.currentTime + 0.1);
+    $("beat-indicator").style.background = "#d32f2f";
+    setTimeout(() => ($("beat-indicator").style.background = "#ccc"), 150);
+  }
+
+  function stopBeat() {
+    clearInterval(timer);
+    timer = null;
+    $("toggle-metronome").textContent = "Start Beat Guide";
+  }
+
+  $("toggle-metronome").addEventListener("click", () => {
+    if (timer) return stopBeat();
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    beat();
+    timer = setInterval(beat, 60000 / 110);
+    $("toggle-metronome").textContent = "Stop Beat Guide";
   });
 
-  document.getElementById("guide-title").textContent = guide.title;
-  document.getElementById("guide-warning").textContent = "⚠️ " + guide.warning;
-
-  const totalSteps = guide.steps.length;
-  document.getElementById("step-counter").textContent = `Step ${currentStepIndex + 1} of ${totalSteps}`;
-  document.getElementById("step-text").textContent = guide.steps[currentStepIndex];
-
-  document.getElementById("prev-step").disabled = currentStepIndex === 0;
-  document.getElementById("next-step").textContent =
-    currentStepIndex === totalSteps - 1 ? "Done ✓" : "Next Step ➡";
-
-  // Show CPR metronome only when viewing CPR
-  const cprBox = document.getElementById("cpr-metronome-box");
-  if (currentTopic === "cpr") {
-    cprBox.style.display = "block";
-  } else {
-    cprBox.style.display = "none";
-    stopMetronome();
-  }
-}
-
-// Simple beep using Web Audio API (no external MP3 file needed)
-function playBeep() {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.frequency.value = 800;
-  gain.gain.value = 0.2;
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + 0.08);
-}
-
-function toggleMetronome() {
-  const btn = document.getElementById("toggle-metronome");
-  const indicator = document.getElementById("beat-indicator");
-
-  if (metronomeInterval) {
-    stopMetronome();
-    return;
-  }
-
-  btn.textContent = "Stop Beat Guide";
-  // 110 beats per minute = ~545ms per beat
-  metronomeInterval = setInterval(() => {
-    playBeep();
-    indicator.style.background = "#d32f2f";
-    setTimeout(() => {
-      indicator.style.background = "#ccc";
-    }, 150);
-  }, 545);
-}
-
-function stopMetronome() {
-  if (metronomeInterval) {
-    clearInterval(metronomeInterval);
-    metronomeInterval = null;
-  }
-  const btn = document.getElementById("toggle-metronome");
-  if (btn) btn.textContent = "Start Beat Guide";
-}
-
-// Event Listeners
-document.querySelectorAll(".topic-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    currentTopic = btn.dataset.topic;
-    currentStepIndex = 0;
-    renderGuide();
+  $("prev-step").addEventListener("click", () => { step--; render(); });
+  $("next-step").addEventListener("click", () => { step++; render(); });
+  document.querySelectorAll(".topic-btn").forEach((b) =>
+    b.addEventListener("click", () => { topic = b.dataset.topic; step = 0; stopBeat(); render(); })
+  );
+  if (!canSpeak) $("read-aloud").hidden = true;
+  $("read-aloud").addEventListener("click", (e) => {
+    const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+    e.currentTarget.setAttribute("aria-pressed", on);
+    e.currentTarget.textContent = on ? "🔊 Reading aloud: On" : "🔈 Read steps aloud";
+    if (on) speak($("step-text").textContent); else speechSynthesis.cancel();
   });
-});
 
-document.getElementById("prev-step").addEventListener("click", () => {
-  if (currentStepIndex > 0) {
-    currentStepIndex--;
-    renderGuide();
-  }
-});
-
-document.getElementById("next-step").addEventListener("click", () => {
-  const totalSteps = guidesData[currentTopic]?.steps.length || 0;
-  if (currentStepIndex < totalSteps - 1) {
-    currentStepIndex++;
-    renderGuide();
-  }
-});
-
-document.getElementById("toggle-metronome").addEventListener("click", toggleMetronome);
-
-initFirstAid();
+  fetch("data/first-aid-data.json")
+    .then((r) => r.json())
+    .then((data) => {
+      guides = data;
+      if (Object.hasOwn(guides, requested)) topic = requested;
+      render();
+    })
+    .catch(() => {
+      $("guide-warning").textContent = "Could not load all guides. Call 112 now. Basic CPR steps are shown below.";
+    });
+})();
