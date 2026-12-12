@@ -1,123 +1,71 @@
-let allResources = [];
-// Fallback coordinates if GPS permission is denied
-let userLocation = { lat: 22.5726, lng: 88.3639 };
-
-/**
- * Pure Helper 1: Haversine formula to compute distance in km between two coordinates
- */
-function calculateDistance(lat1, lon1, lat2, lon2) {
-  const R = 6371; // Earth radius in km
-  const toRad = (deg) => (deg * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-    Math.sin(dLon / 2) * Math.sin(dLon / 2);
-
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return Number((R * c).toFixed(2));
+function distanceKm(lat1, lng1, lat2, lng2) {
+  const rad = (d) => (d * Math.PI) / 180;
+  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(a));
 }
 
-/**
- * Pure Helper 2: Filters by facility type & blood group, attaches distance, and sorts nearest first
- */
-function filterAndSortResources(resources, coords, typeFilter = "ALL", bloodFilter = "ALL") {
-  return resources
-    .filter((item) => {
-      const matchesType = typeFilter === "ALL" || item.type === typeFilter;
-      const matchesBlood =
-        bloodFilter === "ALL" || (item.bloodAvailable && item.bloodAvailable.includes(bloodFilter));
-      return matchesType && matchesBlood;
-    })
-    .map((item) => ({
-      ...item,
-      distanceKm: calculateDistance(coords.lat, coords.lng, item.lat, item.lng)
-    }))
-    .sort((a, b) => a.distanceKm - b.distanceKm);
+function filterResources(list, type, blood, position) {
+  const out = list
+    .filter((r) => type === "ALL" || r.type === type)
+    .filter((r) => blood === "ALL" || r.bloodAvailable.includes(blood))
+    .map((r) => ({ ...r, km: position ? distanceKm(position.lat, position.lng, r.lat, r.lng) : null }));
+  return position ? out.sort((a, b) => a.km - b.km) : out;
 }
 
-function renderResources() {
-  const typeVal = document.getElementById("type-filter").value;
-  const bloodVal = document.getElementById("blood-filter").value;
-  const listEl = document.getElementById("resource-list");
+if (typeof module !== "undefined") module.exports = { distanceKm, filterResources };
 
-  const results = filterAndSortResources(allResources, userLocation, typeVal, bloodVal);
+if (typeof document !== "undefined") {
+  const $ = (id) => document.getElementById(id);
+  let resources = [], position = null;
 
-  if (results.length === 0) {
-    listEl.innerHTML = `<div class="card"><p>No matching facilities found for the selected filters.</p></div>`;
-    return;
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+
+  function render() {
+    const list = filterResources(resources, $("type-filter").value, $("blood-filter").value, position);
+    $("resource-list").replaceChildren(...list.map((r) => {
+      const card = el("div", "card");
+      card.append(el("h2", "", r.name), el("p", "", r.address));
+      card.append(el("span", "badge", r.type));
+      if (r.km !== null) card.append(el("span", "badge", `${r.km.toFixed(1)} km (straight line)`));
+      card.append(el("p", "badge badge-blood", "Blood (unverified): " + r.bloodAvailable.join(", ")));
+      const row = el("div", "grid-buttons card-actions");
+      const call = el("a", "btn btn-red", `📞 Call ${r.phone}`);
+      call.href = `tel:${r.phone}`;
+      const nav = el("a", "btn btn-blue", "🧭 Directions");
+      nav.href = `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}`;
+      row.append(call, nav);
+      card.append(row);
+      return card;
+    }));
+    if (!list.length) $("resource-list").append(el("p", "card", "No match in this list. Call 112."));
   }
 
-  listEl.innerHTML = results
-    .map((place) => {
-      const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
-      const bloodBadges = place.bloodAvailable
-        .map((bg) => `<span class="badge badge-blood">${bg}</span>`)
-        .join("");
-
-      return `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span class="badge">${place.type} ${place.traumaLevel !== "N/A" ? "• " + place.traumaLevel : ""}</span>
-            <strong>${place.distanceKm} km away</strong>
-          </div>
-          <h3 style="margin: 8px 0 4px;">${place.name}</h3>
-          <p style="color: var(--muted); font-size: 0.95rem;">${place.address}</p>
-          <div style="margin: 8px 0 12px;">${bloodBadges}</div>
-          <div class="grid-buttons" style="margin-bottom:0;">
-            <a href="tel:${place.phone}" class="btn btn-red" style="padding:12px;">📞 Call (${place.phone})</a>
-            <a href="${mapsUrl}" target="_blank" rel="noopener" class="btn btn-blue" style="padding:12px;">🗺️ Directions</a>
-          </div>
-        </div>
-      `;
-    })
-    .join("");
-}
-
-function detectGPS() {
-  const statusEl = document.getElementById("location-status");
-  if (!navigator.geolocation) {
-    statusEl.textContent = "GPS not supported on this browser. Showing default area.";
-    renderResources();
-    return;
+  function locate() {
+    const status = $("location-status");
+    if (!navigator.geolocation) { status.textContent = "GPS not supported. Showing all facilities."; return; }
+    status.textContent = "Detecting your GPS location...";
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        position = { lat: coords.latitude, lng: coords.longitude };
+        status.textContent = "Sorted by distance from you.";
+        render();
+      },
+      () => { status.textContent = "Location unavailable. Showing all facilities, unsorted."; },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   }
 
-  statusEl.textContent = "Requesting GPS permission...";
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      userLocation = {
-        lat: pos.coords.latitude,
-        lng: pos.coords.longitude
-      };
-      statusEl.textContent = `Showing nearest results from your current GPS (${userLocation.lat.toFixed(3)}, ${userLocation.lng.toFixed(3)})`;
-      renderResources();
-    },
-    () => {
-      statusEl.textContent = "Location permission denied. Showing results using default city center.";
-      renderResources();
-    },
-    { enableHighAccuracy: true, timeout: 8000 }
-  );
-}
-
-async function initFinder() {
-  try {
-    const res = await fetch("data/resources-data.json");
-    allResources = await res.json();
-    detectGPS();
-  } catch (err) {
-    document.getElementById("location-status").textContent = "Failed to load resource data.";
-  }
-}
-
-// Export functions if running in Node.js for unit tests
-if (typeof module !== "undefined" && module.exports) {
-  module.exports = { calculateDistance, filterAndSortResources };
-} else {
-  document.getElementById("type-filter").addEventListener("change", renderResources);
-  document.getElementById("blood-filter").addEventListener("change", renderResources);
-  document.getElementById("refresh-gps").addEventListener("click", detectGPS);
-  initFinder();
+  $("type-filter").addEventListener("change", render);
+  $("blood-filter").addEventListener("change", render);
+  $("refresh-gps").addEventListener("click", locate);
+  fetch("data/resources-data.json")
+    .then((r) => r.json())
+    .then((data) => { resources = data; render(); locate(); })
+    .catch(() => { $("location-status").textContent = "Could not load facilities. Call 112."; });
 }
