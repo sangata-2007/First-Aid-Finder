@@ -5,25 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Trauma & Blood Finder | RapidAid</title>
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#d32f2f" />
 </head>
 <body>
   <header class="sos-bar">
     <a href="index.html" class="home-link">← Home</a>
-    <a href="tel:108" class="sos-call-btn">AMBULANCE 108</a>
+    <span class="sos-actions"><a href="tel:108" class="sos-call-btn">108</a> <a href="tel:112" class="sos-call-btn">CALL 112</a></span>
   </header>
 
   <main class="container">
     <h1>Nearest Trauma & Blood Banks</h1>
-    <p id="location-status" class="subtitle">Detecting your GPS location...</p>
+    <p id="location-status" class="subtitle" role="status">Detecting your GPS location...</p>
 
     <div class="controls-row">
-      <select id="type-filter">
+      <select id="type-filter" aria-label="Facility type">
         <option value="ALL">All Facilities</option>
         <option value="Trauma Center">Trauma Centers Only</option>
         <option value="Blood Bank">Blood Banks Only</option>
       </select>
 
-      <select id="blood-filter">
+      <select id="blood-filter" aria-label="Blood group">
         <option value="ALL">Any Blood Group</option>
         <option value="O-">O-</option>
         <option value="O+">O+</option>
@@ -38,6 +40,7 @@
       <button id="refresh-gps" class="control-btn">📍 Use My GPS</button>
     </div>
 
+    <p class="warning-box">Demo data for this prototype. Facilities and blood stock are not verified. In a real emergency call 112.</p>
     <div id="resource-list"></div>
   </main>
 
