@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>First-Aid Steps | RapidAid</title>
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#d32f2f" />
 </head>
 <body>
   <header class="sos-bar">
@@ -21,11 +23,13 @@
     </div>
 
     <div class="card">
-      <h1 id="guide-title">Loading guide...</h1>
-      <div id="guide-warning" class="warning-box"></div>
+      <h1 id="guide-title">Adult CPR (Unresponsive & Not Breathing)</h1>
+      <div id="guide-warning" class="warning-box">Call emergency services (112 / 108) immediately before starting.</div>
+      <button id="read-aloud" class="control-btn" aria-pressed="false">🔈 Read steps aloud</button>
+      <noscript><ol><li>Check for danger around you and the person. Tap their shoulder firmly and shout, 'Are you okay?'</li><li>If there is no response and they are not breathing normally, call 112 or 108 on speakerphone.</li><li>Place the heel of one hand in the center of the chest, put your other hand on top, and interlock your fingers.</li><li>Push hard and fast at a rate of 100–120 compressions per minute (5–6 cm, about 2 inches, deep). Let the chest rise completely between pushes.</li><li>Continue chest compressions without stopping until medical help arrives or an AED is ready.</li></ol></noscript>
 
       <p id="step-counter" style="color: var(--muted); font-weight: 700;">Step 1 of 5</p>
-      <p id="step-text" class="step-text"></p>
+      <p id="step-text" class="step-text" aria-live="polite">Check for danger around you and the person. Tap their shoulder firmly and shout, 'Are you okay?'</p>
 
       <div class="grid-buttons" style="margin-top: 20px; margin-bottom: 0;">
         <button id="prev-step" class="btn btn-outline">⬅ Previous</button>
