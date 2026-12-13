@@ -11,19 +11,25 @@ An offline-capable, mobile-first Progressive Web App (PWA) designed to guide bys
 ## 📁 Project Structure
 ```text
 first-aid-finder/
-├── index.html              # Home screen with instant emergency shortcuts
-├── first-aid.html          # Step-by-step guide & 110 BPM CPR metronome
-├── finder.html             # GPS-sorted trauma center & blood bank locator
-├── sw.js                   # Service Worker for offline caching
-├── manifest.json           # PWA manifest for "Add to Home Screen"
+├── index.html                  # Home screen with instant emergency shortcuts
+├── first-aid.html              # Step-by-step guide & 110 BPM CPR metronome
+├── finder.html                 # GPS-sorted trauma center & blood bank locator
+├── sw.js                       # Service Worker for offline caching
+├── manifest.json               # PWA manifest for "Add to Home Screen"
 ├── css/
-│   └── style.css           # High-contrast, large-touch-target UI styling
+│   └── style.css               # High-contrast, large-touch-target UI styling
 ├── js/
-│   ├── app.js              # Service Worker registration
-│   ├── first-aid.js        # Step controller & Web Audio CPR beat generator
-│   └── finder.js           # Haversine distance math, filters, & GPS logic
+│   ├── app.js                  # Service Worker registration
+│   ├── first-aid.js            # Step controller & Web Audio CPR beat generator
+│   └── finder.js               # Haversine distance math, filters, & GPS logic
 ├── data/
-│   ├── first-aid-data.json # Structured offline emergency protocols
-│   └── resources-data.json # Local trauma centers & blood bank coordinates
+│   ├── first-aid-data.json     # Structured offline emergency protocols
+│   └── resources-data.json     # Local trauma centers & blood bank coordinates
 └── tests/
-    └── finder.test.js      # Unit tests for distance and filtering logic
+    └── finder.test.js          # Unit tests for distance and filtering logic
+```
+
+## 👨‍💻 Author
+**Sangata Mukherjee**  
+B.Tech in Computer Science and Engineering  
+Government College of Engineering and Leather Technology, Kolkata
