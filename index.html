@@ -3,29 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>First-Aid & Trauma Finder</title>
+  <title>RapidAid — First-Aid &amp; Trauma Finder</title>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <meta name="theme-color" content="#d32f2f" />
+  <script src="js/app.js" defer></script>
 </head>
 <body>
   <header class="sos-bar">
     <a href="index.html" class="home-link">🚑 RapidAid</a>
-    <a href="tel:112" class="sos-call-btn">CALL 112</a>
+    <div class="sos-actions">
+      <a href="tel:112" class="sos-call-btn">CALL 112</a>
+    </div>
   </header>
 
   <main class="container">
     <h1>Emergency Bystander Help</h1>
     <p class="subtitle">Tap an emergency below for instant step-by-step instructions or find nearby medical resources.</p>
 
-    <div class="card triage" aria-live="polite">
+    <section class="card triage" aria-label="Emergency Triage" aria-live="polite">
       <p class="subtitle">Check the area is safe. Tap their shoulder and shout.</p>
+
       <details name="responding">
         <summary class="btn btn-red">They are NOT responding</summary>
         <p class="step-text">Call 112 on speaker. Are they breathing normally?</p>
         <a href="first-aid.html?topic=cpr" class="btn btn-red">NO or only gasping: Start CPR</a>
         <p class="warning-box">YES, breathing normally: roll them onto their side, stay with them and keep checking their breathing. Start CPR if it stops.</p>
       </details>
+
       <details name="responding">
         <summary class="btn btn-outline">They ARE responding</summary>
         <p class="step-text">What is wrong?</p>
@@ -33,28 +39,28 @@
         <a href="first-aid.html?topic=bleeding" class="btn btn-outline">Heavy bleeding</a>
         <a href="first-aid.html?topic=burns" class="btn btn-outline">Burn</a>
       </details>
-    </div>
+    </section>
 
-    <h2 style="margin-bottom:12px">Or go straight to a guide</h2>
-    <div class="grid-buttons">
-      <a href="first-aid.html?topic=cpr" class="btn btn-red">❤️ Start CPR</a>
-      <a href="first-aid.html?topic=bleeding" class="btn btn-red">🩸 Heavy Bleeding</a>
-      <a href="first-aid.html?topic=choking" class="btn btn-outline">😮‍💨 Choking</a>
-      <a href="first-aid.html?topic=burns" class="btn btn-outline">🔥 Burns</a>
-    </div>
+    <section aria-labelledby="guides-heading">
+      <h2 id="guides-heading">Or go straight to a guide</h2>
+      <div class="grid-buttons">
+        <a href="first-aid.html?topic=cpr" class="btn btn-red">❤️ Start CPR</a>
+        <a href="first-aid.html?topic=bleeding" class="btn btn-red">🩸 Heavy Bleeding</a>
+        <a href="first-aid.html?topic=choking" class="btn btn-outline">😮‍💨 Choking</a>
+        <a href="first-aid.html?topic=burns" class="btn btn-outline">🔥 Burns</a>
+      </div>
+    </section>
 
-    <button id="share-location" class="btn btn-outline" style="margin-bottom:14px">📩 SMS my location</button>
+    <button type="button" id="share-location" class="btn btn-outline">📩 SMS my location</button>
     <p id="share-status" class="subtitle" role="status"></p>
 
-    <div class="card">
-      <h2>Need Hospital or Blood Bank?</h2>
-      <p class="subtitle" style="margin-bottom: 12px;">
+    <section class="card" aria-labelledby="finder-heading">
+      <h2 id="finder-heading">Need Hospital or Blood Bank?</h2>
+      <p class="subtitle">
         Locate the nearest trauma center or filter blood banks by blood group using your GPS.
       </p>
       <a href="finder.html" class="btn btn-blue">📍 Find Nearest Trauma / Blood</a>
-    </div>
+    </section>
   </main>
-
-  <script src="js/app.js"></script>
 </body>
 </html>
