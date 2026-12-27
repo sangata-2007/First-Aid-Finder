@@ -6,47 +6,65 @@
   <title>First-Aid Steps | RapidAid</title>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <meta name="theme-color" content="#d32f2f" />
+  <script src="js/app.js" defer></script>
+  <script src="js/first-aid.js" defer></script>
 </head>
 <body>
   <header class="sos-bar">
     <a href="index.html" class="home-link">← Home</a>
-    <a href="tel:112" class="sos-call-btn">CALL 112</a>
+    <div class="sos-actions">
+      <a href="tel:112" class="sos-call-btn">CALL 112</a>
+    </div>
   </header>
 
   <main class="container">
-    <div class="controls-row">
-      <button class="btn btn-outline topic-btn" data-topic="cpr" style="width:auto; padding:10px 14px;">CPR</button>
-      <button class="btn btn-outline topic-btn" data-topic="bleeding" style="width:auto; padding:10px 14px;">Bleeding</button>
-      <button class="btn btn-outline topic-btn" data-topic="choking" style="width:auto; padding:10px 14px;">Choking</button>
-      <button class="btn btn-outline topic-btn" data-topic="burns" style="width:auto; padding:10px 14px;">Burns</button>
-    </div>
+    <nav class="controls-row topic-tabs" aria-label="First-aid topics">
+      <button type="button" class="btn btn-outline topic-btn" data-topic="cpr">❤️ CPR</button>
+      <button type="button" class="btn btn-outline topic-btn" data-topic="bleeding">🩸 Bleeding</button>
+      <button type="button" class="btn btn-outline topic-btn" data-topic="choking">😮‍💨 Choking</button>
+      <button type="button" class="btn btn-outline topic-btn" data-topic="burns">🔥 Burns</button>
+    </nav>
 
-    <div class="card">
-      <h1 id="guide-title">Adult CPR (Unresponsive & Not Breathing)</h1>
+    <section class="card guide-card" aria-labelledby="guide-title">
+      <h1 id="guide-title">Adult CPR (Unresponsive &amp; Not Breathing)</h1>
       <div id="guide-warning" class="warning-box">Call emergency services (112 / 108) immediately before starting.</div>
-      <button id="read-aloud" class="control-btn" aria-pressed="false">🔈 Read steps aloud</button>
-      <noscript><ol><li>Check for danger around you and the person. Tap their shoulder firmly and shout, 'Are you okay?'</li><li>If there is no response and they are not breathing normally, call 112 or 108 on speakerphone.</li><li>Place the heel of one hand in the center of the chest, put your other hand on top, and interlock your fingers.</li><li>Push hard and fast at a rate of 100–120 compressions per minute (5–6 cm, about 2 inches, deep). Let the chest rise completely between pushes.</li><li>Continue chest compressions without stopping until medical help arrives or an AED is ready.</li></ol></noscript>
 
-      <p id="step-counter" style="color: var(--muted); font-weight: 700;">Step 1 of 5</p>
-      <p id="step-text" class="step-text" aria-live="polite">Check for danger around you and the person. Tap their shoulder firmly and shout, 'Are you okay?'</p>
+      <button type="button" id="read-aloud" class="control-btn read-aloud-btn" aria-pressed="false">
+        🔈 Read steps aloud
+      </button>
 
-      <div class="grid-buttons" style="margin-top: 20px; margin-bottom: 0;">
-        <button id="prev-step" class="btn btn-outline">⬅ Previous</button>
-        <button id="next-step" class="btn btn-blue">Next Step ➡</button>
+      <noscript>
+        <ol class="noscript-steps">
+          <li>Check for danger around you and the person. Tap their shoulder firmly and shout, 'Are you okay?'</li>
+          <li>If there is no response and they are not breathing normally, call 112 or 108 on speakerphone.</li>
+          <li>Place the heel of one hand in the center of the chest, put your other hand on top, and interlock your fingers.</li>
+          <li>Push hard and fast at a rate of 100–120 compressions per minute (5–6 cm, about 2 inches, deep). Let the chest rise completely between pushes.</li>
+          <li>Continue chest compressions without stopping until medical help arrives or an AED is ready.</li>
+        </ol>
+      </noscript>
+
+      <div class="step-box">
+        <p id="step-counter" class="step-counter">Step 1 of 5</p>
+        <p id="step-text" class="step-text" aria-live="polite">
+          Check for danger around you and the person. Tap their shoulder firmly and shout, 'Are you okay?'
+        </p>
       </div>
-    </div>
 
-    <!-- CPR Metronome Helper (Shown only on CPR) -->
-    <div id="cpr-metronome-box" class="card" style="display: none; text-align: center;">
+      <div class="grid-buttons step-nav">
+        <button type="button" id="prev-step" class="btn btn-outline">⬅ Previous</button>
+        <button type="button" id="next-step" class="btn btn-blue">Next Step ➡</button>
+      </div>
+    </section>
+
+    <!-- CPR Metronome Helper (Shown only on CPR via JS) -->
+    <section id="cpr-metronome-box" class="card metronome-card" style="display: none;" aria-label="CPR Metronome">
       <h3>CPR Compression Beat (110 BPM)</h3>
-      <p class="subtitle" style="margin-bottom: 10px;">Push the chest on every beep/flash.</p>
-      <div id="beat-indicator" style="width: 40px; height: 40px; border-radius: 50%; background: #ccc; margin: 0 auto 12px;"></div>
-      <button id="toggle-metronome" class="btn btn-red" style="max-width: 240px; margin: 0 auto;">Start Beat Guide</button>
-    </div>
+      <p class="subtitle">Push the chest on every beep/flash.</p>
+      <div id="beat-indicator" class="beat-dot" aria-hidden="true"></div>
+      <button type="button" id="toggle-metronome" class="btn btn-red metronome-btn">Start Beat Guide</button>
+    </section>
   </main>
-
-  <script src="js/app.js"></script>
-  <script src="js/first-aid.js"></script>
 </body>
 </html>
