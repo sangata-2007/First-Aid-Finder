@@ -1,7 +1,12 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const requested = new URLSearchParams(location.search).get("topic");
-  let guides = {}, topic = "cpr", step = 0, audio = null, timer = null;
+  let guides = {};
+  let topic = "cpr";
+  let step = 0;
+  let audio = null;
+  let timer = null;
+  let beatFlashTimeout = null;
   const canSpeak = "speechSynthesis" in window;
 
   function speak(text) {
@@ -17,65 +22,131 @@
   function render() {
     const g = guides[topic];
     if (!g) return;
+
     $("guide-title").textContent = g.title;
     $("guide-warning").textContent = g.warning;
     $("step-counter").textContent = `Step ${step + 1} of ${g.steps.length}`;
     $("step-text").textContent = g.steps[step];
-    $("prev-step").disabled = step === 0;
-    $("next-step").disabled = step === g.steps.length - 1;
-    document.querySelectorAll(".topic-btn").forEach((b) => b.classList.toggle("active", b.dataset.topic === topic));
+
+    $("prev-step").disabled = step <= 0;
+    $("next-step").disabled = step >= g.steps.length - 1;
+
+    document.querySelectorAll(".topic-btn").forEach((b) => {
+      const isActive = b.dataset.topic === topic;
+      b.classList.toggle("active", isActive);
+      b.setAttribute("aria-pressed", String(isActive));
+    });
+
     $("cpr-metronome-box").style.display = topic === "cpr" ? "block" : "none";
     speak(g.steps[step]);
   }
 
-  function beat() {
-    const osc = audio.createOscillator(), gain = audio.createGain();
-    osc.frequency.value = 880;
-    gain.gain.setValueAtTime(0.5, audio.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.1);
+  function triggerBeat() {
+    if (!audio) return;
+    const now = audio.currentTime;
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, now);
+
+    gain.gain.setValueAtTime(0.5, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
     osc.connect(gain).connect(audio.destination);
-    osc.start();
-    osc.stop(audio.currentTime + 0.1);
-    $("beat-indicator").style.background = "#d32f2f";
-    setTimeout(() => ($("beat-indicator").style.background = "#ccc"), 150);
+    osc.start(now);
+    osc.stop(now + 0.1);
+
+    const indicator = $("beat-indicator");
+    if (indicator) {
+      indicator.classList.add("is-beating");
+      clearTimeout(beatFlashTimeout);
+      beatFlashTimeout = setTimeout(() => {
+        indicator.classList.remove("is-beating");
+      }, 140);
+    }
   }
 
   function stopBeat() {
     clearInterval(timer);
     timer = null;
-    $("toggle-metronome").textContent = "Start Beat Guide";
+    clearTimeout(beatFlashTimeout);
+    const indicator = $("beat-indicator");
+    if (indicator) indicator.classList.remove("is-beating");
+    const btn = $("toggle-metronome");
+    if (btn) {
+      btn.textContent = "Start Beat Guide";
+      btn.setAttribute("aria-pressed", "false");
+    }
   }
 
   $("toggle-metronome").addEventListener("click", () => {
     if (timer) return stopBeat();
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    audio.resume();
-    beat();
-    timer = setInterval(beat, 60000 / 110);
+    if (audio.state === "suspended") audio.resume();
+
+    triggerBeat();
+    timer = setInterval(triggerBeat, 60000 / 110);
     $("toggle-metronome").textContent = "Stop Beat Guide";
+    $("toggle-metronome").setAttribute("aria-pressed", "true");
   });
 
-  $("prev-step").addEventListener("click", () => { step--; render(); });
-  $("next-step").addEventListener("click", () => { step++; render(); });
+  $("prev-step").addEventListener("click", () => {
+    if (step > 0) {
+      step--;
+      render();
+    }
+  });
+
+  $("next-step").addEventListener("click", () => {
+    const g = guides[topic];
+    if (g && step < g.steps.length - 1) {
+      step++;
+      render();
+    }
+  });
+
   document.querySelectorAll(".topic-btn").forEach((b) =>
-    b.addEventListener("click", () => { topic = b.dataset.topic; step = 0; stopBeat(); render(); })
+    b.addEventListener("click", () => {
+      topic = b.dataset.topic;
+      step = 0;
+      stopBeat();
+      const url = new URL(window.location.href);
+      url.searchParams.set("topic", topic);
+      history.replaceState(null, "", url);
+      render();
+    })
   );
-  if (!canSpeak) $("read-aloud").hidden = true;
-  $("read-aloud").addEventListener("click", (e) => {
-    const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
-    e.currentTarget.setAttribute("aria-pressed", on);
-    e.currentTarget.textContent = on ? "🔊 Reading aloud: On" : "🔈 Read steps aloud";
-    if (on) speak($("step-text").textContent); else speechSynthesis.cancel();
+
+  if (!canSpeak) {
+    $("read-aloud").hidden = true;
+  } else {
+    $("read-aloud").addEventListener("click", (e) => {
+      const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+      e.currentTarget.setAttribute("aria-pressed", String(on));
+      e.currentTarget.textContent = on ? "🔊 Reading aloud: On" : "🔈 Read steps aloud";
+      if (on) speak($("step-text").textContent);
+      else speechSynthesis.cancel();
+    });
+  }
+
+  window.addEventListener("pagehide", () => {
+    stopBeat();
+    if (canSpeak) speechSynthesis.cancel();
   });
 
   fetch("data/first-aid-data.json")
-    .then((r) => r.json())
+    .then((r) => {
+      if (!r.ok) throw new Error("Failed to load guides");
+      return r.json();
+    })
     .then((data) => {
       guides = data;
-      if (Object.hasOwn(guides, requested)) topic = requested;
+      if (requested && Object.hasOwn(guides, requested)) topic = requested;
       render();
     })
     .catch(() => {
-      $("guide-warning").textContent = "Could not load all guides. Call 112 now. Basic CPR steps are shown below.";
+      $("guide-warning").textContent =
+        "Could not load all guides offline. Call 112 now. Basic CPR steps are shown below.";
     });
 })();
