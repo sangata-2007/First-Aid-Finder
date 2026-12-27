@@ -3,22 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trauma & Blood Finder | RapidAid</title>
+  <title>Trauma &amp; Blood Finder | RapidAid</title>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <meta name="theme-color" content="#d32f2f" />
+  <script src="js/app.js" defer></script>
+  <script src="js/finder.js" defer></script>
 </head>
 <body>
   <header class="sos-bar">
     <a href="index.html" class="home-link">← Home</a>
-    <span class="sos-actions"><a href="tel:108" class="sos-call-btn">108</a> <a href="tel:112" class="sos-call-btn">CALL 112</a></span>
+    <div class="sos-actions">
+      <a href="tel:108" class="sos-call-btn" aria-label="Call Ambulance 108">108</a>
+      <a href="tel:112" class="sos-call-btn" aria-label="Call Emergency 112">CALL 112</a>
+    </div>
   </header>
 
   <main class="container">
-    <h1>Nearest Trauma & Blood Banks</h1>
+    <h1>Nearest Trauma &amp; Blood Banks</h1>
     <p id="location-status" class="subtitle" role="status">Detecting your GPS location...</p>
 
-    <div class="controls-row">
+    <section class="controls-row" aria-label="Filter facilities">
       <select id="type-filter" aria-label="Facility type">
         <option value="ALL">All Facilities</option>
         <option value="Trauma Center">Trauma Centers Only</option>
@@ -37,14 +43,12 @@
         <option value="AB+">AB+</option>
       </select>
 
-      <button id="refresh-gps" class="control-btn">📍 Use My GPS</button>
-    </div>
+      <button type="button" id="refresh-gps" class="control-btn">📍 Use My GPS</button>
+    </section>
 
     <p class="warning-box">Demo data for this prototype. Facilities and blood stock are not verified. In a real emergency call 112.</p>
-    <div id="resource-list"></div>
-  </main>
 
-  <script src="js/app.js"></script>
-  <script src="js/finder.js"></script>
+    <section id="resource-list" aria-live="polite" aria-label="Nearby medical facilities"></section>
+  </main>
 </body>
 </html>
